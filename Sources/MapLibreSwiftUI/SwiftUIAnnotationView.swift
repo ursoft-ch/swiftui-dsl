@@ -7,7 +7,6 @@ import UIKit
 /// Holds the current coordinate and content; the view is looked up by MapLibre through
 /// the coordinator's `mapView(_:viewFor:)`.
 final class SwiftUIAnnotationPoint: MLNPointAnnotation {
-
     /// The current annotation state.
     var annotation: MapViewAnnotation
     /// Content actually rendered in the current view, to avoid re-hosting it on every update.
@@ -16,7 +15,7 @@ final class SwiftUIAnnotationPoint: MLNPointAnnotation {
     init(_ annotation: MapViewAnnotation) {
         self.annotation = annotation
         super.init()
-        self.coordinate = annotation.coordinate
+        coordinate = annotation.coordinate
     }
 
     @available(*, unavailable)
@@ -30,16 +29,15 @@ final class SwiftUIAnnotationPoint: MLNPointAnnotation {
 /// MapLibre positions the view with the camera, so the content does not lag behind the map.
 @MainActor
 final class SwiftUIAnnotationView: MLNAnnotationView {
-
     private let hosting = UIHostingController(rootView: AnyView(EmptyView()))
 
     override init(annotation: MLNAnnotation?, reuseIdentifier: String?) {
         super.init(annotation: annotation, reuseIdentifier: reuseIdentifier)
-        self.backgroundColor = .clear
-        self.hosting.view.backgroundColor = .clear
-        self.hosting.view.insetsLayoutMarginsFromSafeArea = false
-        self.addSubview(self.hosting.view)
-        self.isUserInteractionEnabled = false
+        backgroundColor = .clear
+        hosting.view.backgroundColor = .clear
+        hosting.view.insetsLayoutMarginsFromSafeArea = false
+        addSubview(hosting.view)
+        isUserInteractionEnabled = false
     }
 
     @available(*, unavailable)
@@ -49,29 +47,32 @@ final class SwiftUIAnnotationView: MLNAnnotationView {
 
     override func prepareForReuse() {
         super.prepareForReuse()
-        self.hosting.rootView = AnyView(EmptyView())
-        self.bounds = .zero
+        hosting.rootView = AnyView(EmptyView())
+        bounds = .zero
     }
 
     /// Renders `annotation`'s content and sizes the view to it.
     func configure(with annotation: MapViewAnnotation) {
-        self.hosting.rootView = annotation.content()
-        let size = self.fittingContentSize()
-        self.hosting.view.frame = CGRect(origin: .zero, size: size)
-        self.bounds = CGRect(origin: .zero, size: size)
-        self.centerOffset = annotation.anchor == .bottom
+        hosting.rootView = annotation.content()
+        let size = fittingContentSize()
+        hosting.view.frame = CGRect(origin: .zero, size: size)
+        bounds = CGRect(origin: .zero, size: size)
+        centerOffset = annotation.anchor == .bottom
             ? CGVector(dx: 0, dy: -size.height / 2)
             : .zero
-        self.isUserInteractionEnabled = annotation.allowsHitTesting
+        isUserInteractionEnabled = annotation.allowsHitTesting
     }
 
     /// Ideal size of the hosted content.
     private func fittingContentSize() -> CGSize {
+        // Propose an unbounded size: an annotation is as large as its content wants to be.
+        // Asking for the compressed size squeezes text to zero width, which leaves the view
+        // at its padding only.
         if #available(iOS 16.0, *) {
-            return self.hosting.sizeThatFits(in: UIView.layoutFittingCompressedSize)
+            return hosting.sizeThatFits(in: UIView.layoutFittingExpandedSize)
         }
-        return self.hosting.view.systemLayoutSizeFitting(
-            UIView.layoutFittingCompressedSize,
+        return hosting.view.systemLayoutSizeFitting(
+            UIView.layoutFittingExpandedSize,
             withHorizontalFittingPriority: .fittingSizeLevel,
             verticalFittingPriority: .fittingSizeLevel
         )
