@@ -20,7 +20,7 @@ final class SwiftUIAnnotationPoint: MLNPointAnnotation {
 
     @available(*, unavailable)
     required init?(coder _: NSCoder) {
-        fatalError("init(coder:) is not supported")
+        preconditionFailure("SwiftUIAnnotationPoint is created by the coordinator, never from a nib or a storyboard.")
     }
 }
 
@@ -42,7 +42,7 @@ final class SwiftUIAnnotationView: MLNAnnotationView {
 
     @available(*, unavailable)
     required init?(coder _: NSCoder) {
-        fatalError("init(coder:) is not supported")
+        preconditionFailure("SwiftUIAnnotationView is created by the map, never from a nib or a storyboard.")
     }
 
     override func prepareForReuse() {
