@@ -22,6 +22,7 @@ public struct MapView<T: MapViewHostViewController>: UIViewControllerRepresentab
     @Environment(\.mapProxyUpdateMode) var proxyUpdateMode
     @Environment(\.onMapProxyUpdated) var onViewProxyChanged
     @Environment(\.onMapGestures) var gestureManager
+    @Environment(\.mapAnnotations) var mapAnnotations
 
     let makeViewController: () -> T
     let styleSource: MapStyleSource
@@ -148,6 +149,7 @@ public struct MapView<T: MapViewHostViewController>: UIViewControllerRepresentab
             on: uiViewController.mapView,
             gestures: gestureManager.gestures
         )
+        context.coordinator.updateAnnotations(mapAnnotations, mapView: uiViewController.mapView)
         context.coordinator.onMapIdle = onMapIdle
         context.coordinator.onMapDidFinishRendering = onMapDidFinishRendering
         context.coordinator.onMapTileError = onMapTileError
