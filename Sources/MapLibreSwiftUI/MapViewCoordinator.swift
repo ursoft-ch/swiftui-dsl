@@ -273,27 +273,30 @@ MLNMapViewDelegate {
         var added: [MLNAnnotation] = []
         for annotation in annotations {
             seen.insert(annotation.id)
-            if let point = self.swiftUIAnnotations[annotation.id] {
+            if let point = swiftUIAnnotations[annotation.id] {
                 if point.coordinate.latitude != annotation.coordinate.latitude
-                    || point.coordinate.longitude != annotation.coordinate.longitude {
+                    || point.coordinate.longitude != annotation.coordinate.longitude
+                {
                     point.coordinate = annotation.coordinate
                 }
-                if point.renderedContentKey != annotation.contentKey {
-                    point.annotation = annotation
-                    if let view = mapView.view(for: point) as? SwiftUIAnnotationView {
-                        view.configure(with: annotation)
-                        point.renderedContentKey = annotation.contentKey
-                    }
+                // Keep the stored state current even when only the coordinate or anchor changed:
+                // `viewFor` configures a reused view from `point.annotation`.
+                point.annotation = annotation
+                if point.renderedContentKey != annotation.contentKey,
+                   let view = mapView.view(for: point) as? SwiftUIAnnotationView
+                {
+                    view.configure(with: annotation)
+                    point.renderedContentKey = annotation.contentKey
                 }
             } else {
                 let point = SwiftUIAnnotationPoint(annotation)
-                self.swiftUIAnnotations[annotation.id] = point
+                swiftUIAnnotations[annotation.id] = point
                 added.append(point)
             }
         }
-        let removed = self.swiftUIAnnotations.filter { !seen.contains($0.key) }
+        let removed = swiftUIAnnotations.filter { !seen.contains($0.key) }
         guard !removed.isEmpty || !added.isEmpty else { return }
-        self.swiftUIAnnotations = self.swiftUIAnnotations.filter { seen.contains($0.key) }
+        swiftUIAnnotations = swiftUIAnnotations.filter { seen.contains($0.key) }
         if !removed.isEmpty {
             mapView.removeAnnotations(Array(removed.values))
         }
