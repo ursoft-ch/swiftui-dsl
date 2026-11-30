@@ -281,6 +281,11 @@ MLNMapViewDelegate {
                 }
                 // Keep the stored state current even when only the coordinate or anchor changed:
                 // `viewFor` configures a reused view from `point.annotation`.
+                if point.annotation.zIndex != annotation.zIndex,
+                   let view = mapView.view(for: point) as? SwiftUIAnnotationView
+                {
+                    view.layer.zPosition = CGFloat(annotation.zIndex)
+                }
                 point.annotation = annotation
                 if point.renderedContentKey != annotation.contentKey,
                    let view = mapView.view(for: point) as? SwiftUIAnnotationView

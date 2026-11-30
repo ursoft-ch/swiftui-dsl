@@ -35,6 +35,12 @@ public struct MapViewAnnotation: Identifiable {
     /// Changes whenever the rendered content changes. The view is reconfigured only when
     /// the id or the key changes, so a stable id with a stable key avoids redraws.
     public var contentKey: AnyHashable
+    /// Stacking order where annotations overlap.
+    ///
+    /// Higher values draw above lower ones, like `CALayer.zPosition`. MapLibre otherwise
+    /// stacks by insertion order, which changes when a view leaves and re-enters the
+    /// viewport while zooming. Annotations with the same value keep that order.
+    public var zIndex: Double
     /// The SwiftUI content, rendered into the annotation view.
     public var content: @MainActor () -> AnyView
 
@@ -44,6 +50,7 @@ public struct MapViewAnnotation: Identifiable {
         anchor: Anchor = .center,
         allowsHitTesting: Bool = false,
         contentKey: AnyHashable = 0,
+        zIndex: Double = 0,
         @ViewBuilder content: @escaping @MainActor () -> some View
     ) {
         self.id = AnyHashable(id)
@@ -51,6 +58,7 @@ public struct MapViewAnnotation: Identifiable {
         self.anchor = anchor
         self.allowsHitTesting = allowsHitTesting
         self.contentKey = contentKey
+        self.zIndex = zIndex
         self.content = { AnyView(content()) }
     }
 }

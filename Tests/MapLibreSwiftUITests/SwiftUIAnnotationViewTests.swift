@@ -91,14 +91,25 @@ struct SwiftUIAnnotationViewTests {
         #expect(view.bounds.height > 40, "height is \(view.bounds.height)")
     }
 
+    @Test("The stacking order follows the annotation")
+    func stackingOrder() {
+        let view = SwiftUIAnnotationView(annotation: nil, reuseIdentifier: "test")
+
+        view.configure(with: annotation(zIndex: 7))
+
+        #expect(view.layer.zPosition == 7)
+    }
+
     private func annotation(anchor: MapViewAnnotation.Anchor = .center,
                             allowsHitTesting: Bool = false,
-                            size: CGSize = CGSize(width: 24, height: 24)) -> MapViewAnnotation
+                            size: CGSize = CGSize(width: 24, height: 24),
+                            zIndex: Double = 0) -> MapViewAnnotation
     {
         MapViewAnnotation(id: 1,
                           coordinate: coordinate,
                           anchor: anchor,
-                          allowsHitTesting: allowsHitTesting)
+                          allowsHitTesting: allowsHitTesting,
+                          zIndex: zIndex)
         {
             Color.red.frame(width: size.width, height: size.height)
         }

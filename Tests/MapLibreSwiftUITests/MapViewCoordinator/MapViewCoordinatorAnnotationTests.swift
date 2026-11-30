@@ -103,6 +103,21 @@ struct MapViewCoordinatorAnnotationTests {
         #expect(point.annotation.coordinate.latitude == 5)
     }
 
+    @Test("A changed stacking order reaches the attached view")
+    func appliesStackingOrder() throws {
+        let mapView = ViewProvidingMapView()
+        let (coordinator, _) = makeCoordinator(mapView: mapView)
+        coordinator.updateAnnotations([annotation(1)], mapView: mapView)
+        let point = try #require(mapView.annotations?.first as? SwiftUIAnnotationPoint)
+        let view = try #require(coordinator.mapView(mapView, viewFor: point) as? SwiftUIAnnotationView)
+        mapView.provide(view, for: point)
+
+        // The content is unchanged, only the stacking order.
+        coordinator.updateAnnotations([annotation(1, zIndex: 5)], mapView: mapView)
+
+        #expect(view.layer.zPosition == 5)
+    }
+
     private func makeCoordinator(mapView: MLNMapView = MLNMapView())
         -> (MapViewCoordinator<MLNMapViewController>, MLNMapView)
     {
@@ -124,11 +139,13 @@ struct MapViewCoordinatorAnnotationTests {
         _ id: Int,
         latitude: Double = 0,
         contentKey: AnyHashable = 0,
+        zIndex: Double = 0,
         size: CGSize = CGSize(width: 24, height: 24)
     ) -> MapViewAnnotation {
         MapViewAnnotation(id: id,
                           coordinate: CLLocationCoordinate2D(latitude: latitude, longitude: 0),
-                          contentKey: contentKey)
+                          contentKey: contentKey,
+                          zIndex: zIndex)
         {
             Color.red.frame(width: size.width, height: size.height)
         }

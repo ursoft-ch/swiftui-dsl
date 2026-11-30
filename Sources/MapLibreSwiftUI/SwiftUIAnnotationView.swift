@@ -61,6 +61,7 @@ final class SwiftUIAnnotationView: MLNAnnotationView {
             ? CGVector(dx: 0, dy: -size.height / 2)
             : .zero
         isUserInteractionEnabled = annotation.allowsHitTesting
+        layer.zPosition = CGFloat(annotation.zIndex)
     }
 
     /// Ideal size of the hosted content.

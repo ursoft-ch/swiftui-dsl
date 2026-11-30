@@ -19,6 +19,7 @@ struct MapViewAnnotationTests {
         #expect(annotation.anchor == .center)
         #expect(!annotation.allowsHitTesting)
         #expect(annotation.contentKey == AnyHashable(0))
+        #expect(annotation.zIndex == 0)
     }
 
     @Test("Anchor, hit testing and content key are stored")
@@ -27,7 +28,8 @@ struct MapViewAnnotationTests {
                                            coordinate: coordinate,
                                            anchor: .bottom,
                                            allowsHitTesting: true,
-                                           contentKey: "cluster-3")
+                                           contentKey: "cluster-3",
+                                           zIndex: 7)
         {
             EmptyView()
         }
@@ -35,6 +37,7 @@ struct MapViewAnnotationTests {
         #expect(annotation.anchor == .bottom)
         #expect(annotation.allowsHitTesting)
         #expect(annotation.contentKey == AnyHashable("cluster-3"))
+        #expect(annotation.zIndex == 7)
     }
 
     @Test("The content is only rendered when it is used")
