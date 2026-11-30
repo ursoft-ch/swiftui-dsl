@@ -8,6 +8,10 @@ import SwiftUI
 /// for annotations that leave the viewport.
 ///
 /// Use it through the ``SwiftUI/View/mapAnnotations(_:)`` modifier.
+///
+/// Annotations carry SwiftUI content, so they are not `Equatable` and the list reaches the
+/// map on every update. Keep `id` stable and only change `contentKey` when the rendered
+/// content changes; that is what decides whether a view is reused, moved or re-hosted.
 public struct MapViewAnnotation: Identifiable {
     /// Where the view sits relative to its coordinate.
     public enum Anchor: Hashable, Sendable {
@@ -34,8 +38,8 @@ public struct MapViewAnnotation: Identifiable {
     /// The SwiftUI content, rendered into the annotation view.
     public var content: @MainActor () -> AnyView
 
-    public init<ID: Hashable>(
-        id: ID,
+    public init(
+        id: some Hashable,
         coordinate: CLLocationCoordinate2D,
         anchor: Anchor = .center,
         allowsHitTesting: Bool = false,
