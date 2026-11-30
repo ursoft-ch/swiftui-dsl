@@ -20,6 +20,7 @@
 		EBC7D0C788C7091AE98010EB /* AssertView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 259099AB0E8F3CFAB5731773 /* AssertView.swift */; };
 		959EE1DF2AD34CEDA548CA18 /* RoseTintTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 367824B7FBC647709F449B3D /* RoseTintTests.swift */; };
 		DF777C11E9CB4415B9679C18 /* SimpleSymbolTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = BEC9C17E7BF843869FA863EC /* SimpleSymbolTests.swift */; };
+		B2C3D4E5F60718293A4B5C61 /* AnnotationsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F607182930A071 /* AnnotationsTests.swift */; };
 		AD7E94EB98E343929EB295D6 /* RotatedSymbolTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1E8E2A12DBB4138A5BFBC58 /* RotatedSymbolTests.swift */; };
 		9E334EC8543B45138D25E6F2 /* DataDrivenRotationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F12E46F32DB04A2E82F9194E /* DataDrivenRotationTests.swift */; };
 		07769D7589E44D4E8C72B0D6 /* CirclesWithSymbolsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1E5F1DF8C2C244039381BFCD /* CirclesWithSymbolsTests.swift */; };
@@ -53,6 +54,7 @@
 		DA18E0F2125809B6B1A49141 /* ViewportSnapshotTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ViewportSnapshotTests.swift; sourceTree = "<group>"; };
 		367824B7FBC647709F449B3D /* RoseTintTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RoseTintTests.swift; sourceTree = "<group>"; };
 		BEC9C17E7BF843869FA863EC /* SimpleSymbolTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SimpleSymbolTests.swift; sourceTree = "<group>"; };
+		A1B2C3D4E5F607182930A071 /* AnnotationsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AnnotationsTests.swift; sourceTree = "<group>"; };
 		B1E8E2A12DBB4138A5BFBC58 /* RotatedSymbolTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RotatedSymbolTests.swift; sourceTree = "<group>"; };
 		F12E46F32DB04A2E82F9194E /* DataDrivenRotationTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DataDrivenRotationTests.swift; sourceTree = "<group>"; };
 		1E5F1DF8C2C244039381BFCD /* CirclesWithSymbolsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CirclesWithSymbolsTests.swift; sourceTree = "<group>"; };
@@ -137,12 +139,21 @@
 			path = Layers;
 			sourceTree = "<group>";
 		};
+		C3D4E5F60718293A4B5C6D71 /* Annotations */ = {
+			isa = PBXGroup;
+			children = (
+				A1B2C3D4E5F607182930A071 /* AnnotationsTests.swift */,
+			);
+			path = Annotations;
+			sourceTree = "<group>";
+		};
 		81049B0C64D7439F1E93413B /* Tests */ = {
 			isa = PBXGroup;
 			children = (
 				5868F83F768B594EB1B5D9C9 /* Layers */,
 				A32596DEB50374D1BADFDD56 /* Camera */,
 				F8A107A8536B4C04A911841A /* Controls */,
+				C3D4E5F60718293A4B5C6D71 /* Annotations */,
 				9B63414B8649A8DAC4B06546 /* Support */,
 			);
 			path = Tests;
@@ -277,6 +288,7 @@
 				9E334EC8543B45138D25E6F2 /* DataDrivenRotationTests.swift in Sources */,
 				AD7E94EB98E343929EB295D6 /* RotatedSymbolTests.swift in Sources */,
 				DF777C11E9CB4415B9679C18 /* SimpleSymbolTests.swift in Sources */,
+				B2C3D4E5F60718293A4B5C61 /* AnnotationsTests.swift in Sources */,
 				959EE1DF2AD34CEDA548CA18 /* RoseTintTests.swift in Sources */,
 				EBC7D0C788C7091AE98010EB /* AssertView.swift in Sources */,
 				1601D391E5613EC9A36F31AC /* CameraTests.swift in Sources */,
