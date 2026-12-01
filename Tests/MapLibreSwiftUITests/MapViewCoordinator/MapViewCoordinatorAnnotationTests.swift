@@ -118,6 +118,21 @@ struct MapViewCoordinatorAnnotationTests {
         #expect(view.layer.zPosition == 5)
     }
 
+    @Test("A dequeued view is reused for the next annotation")
+    func reusesDequeuedView() throws {
+        let mapView = ViewProvidingMapView()
+        let (coordinator, _) = makeCoordinator(mapView: mapView)
+        let reused = SwiftUIAnnotationView(annotation: nil, reuseIdentifier: "swiftui-annotation")
+        mapView.reuse(reused)
+
+        let point = SwiftUIAnnotationPoint(annotation(1))
+        let view = try #require(coordinator.mapView(mapView, viewFor: point) as? SwiftUIAnnotationView)
+
+        #expect(view === reused)
+        #expect((view.annotation as AnyObject?) === point)
+        #expect(abs(view.bounds.width - 24) < 0.5)
+    }
+
     private func makeCoordinator(mapView: MLNMapView = MLNMapView())
         -> (MapViewCoordinator<MLNMapViewController>, MLNMapView)
     {
@@ -159,12 +174,22 @@ struct MapViewCoordinatorAnnotationTests {
 /// Providing the view directly runs the reconfigure path without rendering.
 private final class ViewProvidingMapView: MLNMapView {
     private var providedViews: [ObjectIdentifier: MLNAnnotationView] = [:]
+    private var reusableView: MLNAnnotationView?
 
     func provide(_ view: MLNAnnotationView, for annotation: MLNAnnotation) {
         providedViews[ObjectIdentifier(annotation)] = view
     }
 
+    func reuse(_ view: MLNAnnotationView) {
+        reusableView = view
+    }
+
     override func view(for annotation: MLNAnnotation) -> MLNAnnotationView? {
         providedViews[ObjectIdentifier(annotation)]
+    }
+
+    override func dequeueReusableAnnotationView(withIdentifier _: String) -> MLNAnnotationView? {
+        defer { reusableView = nil }
+        return reusableView
     }
 }

@@ -51,6 +51,14 @@ struct SwiftUIAnnotationViewTests {
         #expect(view.bounds == .zero)
     }
 
+    @Test("The hosted content ignores the device safe area")
+    func ignoresSafeArea() {
+        guard #available(iOS 16.4, *) else { return }
+        let view = SwiftUIAnnotationView(annotation: nil, reuseIdentifier: "test")
+
+        #expect(view.hostingSafeAreaRegions.isEmpty)
+    }
+
     @Test("Configuring again replaces the content and the anchor")
     func reconfigures() {
         let view = SwiftUIAnnotationView(annotation: nil, reuseIdentifier: "test")

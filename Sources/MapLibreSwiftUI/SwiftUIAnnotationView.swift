@@ -36,6 +36,12 @@ final class SwiftUIAnnotationView: MLNAnnotationView {
         backgroundColor = .clear
         hosting.view.backgroundColor = .clear
         hosting.view.insetsLayoutMarginsFromSafeArea = false
+        // Annotations sit anywhere on the map, so the hosted content must not apply the device
+        // safe area. Otherwise UIKit pushes it down by the top inset and the content draws
+        // below its anchor.
+        if #available(iOS 16.4, *) {
+            hosting.safeAreaRegions = []
+        }
         addSubview(hosting.view)
         isUserInteractionEnabled = false
     }
@@ -49,6 +55,12 @@ final class SwiftUIAnnotationView: MLNAnnotationView {
         super.prepareForReuse()
         hosting.rootView = AnyView(EmptyView())
         bounds = .zero
+    }
+
+    /// Safe area regions the hosted content follows; empty keeps it at its anchor.
+    @available(iOS 16.4, *)
+    var hostingSafeAreaRegions: SafeAreaRegions {
+        hosting.safeAreaRegions
     }
 
     /// Renders `annotation`'s content and sizes the view to it.
