@@ -56,6 +56,11 @@ public protocol MLNMapViewRepresentable: AnyObject {
         in rect: CGRect,
         styleLayerIdentifiers: Set<String>?
     ) -> [any MLNFeature]
+
+    @MainActor func addAnnotations(_ annotations: [MLNAnnotation])
+    @MainActor func removeAnnotations(_ annotations: [MLNAnnotation])
+    @MainActor func view(for annotation: MLNAnnotation) -> MLNAnnotationView?
+    @MainActor func dequeueReusableAnnotationView(withIdentifier identifier: String) -> MLNAnnotationView?
 }
 
 extension MLNMapView: MLNMapViewRepresentable {}

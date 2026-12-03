@@ -4,8 +4,8 @@ import UIKit
 
 /// The annotation the map keeps for a ``MapViewAnnotation``.
 ///
-/// Holds the current coordinate and content; the view is looked up by MapLibre through
-/// the coordinator's `mapView(_:viewFor:)`.
+/// Holds the current coordinate and content; MapLibre asks the delegate for a view
+/// (`mapView(_:viewFor:)`), which forwards to ``AnnotationCoordinator``.
 final class SwiftUIAnnotationPoint: MLNPointAnnotation {
     /// The current annotation state.
     var annotation: MapViewAnnotation

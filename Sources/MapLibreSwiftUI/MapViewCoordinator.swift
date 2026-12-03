@@ -58,17 +58,18 @@ MLNMapViewDelegate {
     /// notification per burst rather than one per individual failing tile.
     private var tileErrorDebounceTask: Task<Void, Never>?
 
-    /// Annotations currently on the map (``MapViewAnnotation``), by identity.
-    private var swiftUIAnnotations: [AnyHashable: SwiftUIAnnotationPoint] = [:]
+    private let annotationCoordinator: any AnnotationCoordinating
 
     init(
         parent: MapView<T>,
         onGesture: @escaping (MLNMapView, UIGestureRecognizer) -> Void,
         onViewProxyChanged: @escaping (MapViewProxy) -> Void,
         proxyUpdateMode: ProxyUpdateMode,
-        cameraCoordinator: any CameraCoordinating = CameraCoordinator()
+        cameraCoordinator: any CameraCoordinating = CameraCoordinator(),
+        annotationCoordinator: any AnnotationCoordinating = AnnotationCoordinator()
     ) {
         self.cameraCoordinator = cameraCoordinator
+        self.annotationCoordinator = annotationCoordinator
         self.parent = parent
         self.onGesture = onGesture
         self.onViewProxyChanged = onViewProxyChanged
@@ -260,68 +261,29 @@ MLNMapViewDelegate {
 
     func mapWasRemoved() {
         cameraCoordinator.mapWasRemoved()
+        annotationCoordinator.mapWasRemoved()
     }
 
     // MARK: - Annotations
 
-    /// Adds, moves and removes the ``MapViewAnnotation`` views so they match `annotations`.
-    ///
-    /// Views stay on the map while their identity persists; content is only re-rendered
-    /// when `contentKey` changes.
-    @MainActor func updateAnnotations(_ annotations: [MapViewAnnotation], mapView: MLNMapView) {
-        var seen = Set<AnyHashable>()
-        var added: [MLNAnnotation] = []
-        for annotation in annotations {
-            seen.insert(annotation.id)
-            if let point = swiftUIAnnotations[annotation.id] {
-                if point.coordinate.latitude != annotation.coordinate.latitude
-                    || point.coordinate.longitude != annotation.coordinate.longitude
-                {
-                    point.coordinate = annotation.coordinate
-                }
-                // Keep the stored state current even when only the coordinate or anchor changed:
-                // `viewFor` configures a reused view from `point.annotation`.
-                if point.annotation.zIndex != annotation.zIndex,
-                   let view = mapView.view(for: point) as? SwiftUIAnnotationView
-                {
-                    view.layer.zPosition = CGFloat(annotation.zIndex)
-                }
-                point.annotation = annotation
-                if point.renderedContentKey != annotation.contentKey,
-                   let view = mapView.view(for: point) as? SwiftUIAnnotationView
-                {
-                    view.configure(with: annotation)
-                    point.renderedContentKey = annotation.contentKey
-                }
-            } else {
-                let point = SwiftUIAnnotationPoint(annotation)
-                swiftUIAnnotations[annotation.id] = point
-                added.append(point)
-            }
-        }
-        let removed = swiftUIAnnotations.filter { !seen.contains($0.key) }
-        guard !removed.isEmpty || !added.isEmpty else { return }
-        swiftUIAnnotations = swiftUIAnnotations.filter { seen.contains($0.key) }
-        if !removed.isEmpty {
-            mapView.removeAnnotations(Array(removed.values))
-        }
-        if !added.isEmpty {
-            mapView.addAnnotations(added)
-        }
+    /// Forwards the annotations of the view to ``AnnotationCoordinating``.
+    @MainActor func updateAnnotations(_ annotations: [MapViewAnnotation], mapView: MLNMapViewRepresentable) {
+        annotationCoordinator.updateAnnotations(annotations, mapView: mapView)
+    }
+
+    /// Forwards a view request to ``AnnotationCoordinating``.
+    @MainActor func view(
+        for annotation: MLNAnnotation,
+        mapView: MLNMapViewRepresentable
+    ) -> MLNAnnotationView? {
+        annotationCoordinator.mapView(mapView, viewFor: annotation)
     }
 
     // MARK: - MLNMapViewDelegate
 
     @MainActor
     public func mapView(_ mapView: MLNMapView, viewFor annotation: MLNAnnotation) -> MLNAnnotationView? {
-        guard let point = annotation as? SwiftUIAnnotationPoint else { return nil }
-        let identifier = "swiftui-annotation"
-        let view = mapView.dequeueReusableAnnotationView(withIdentifier: identifier) as? SwiftUIAnnotationView
-            ?? SwiftUIAnnotationView(annotation: annotation, reuseIdentifier: identifier)
-        view.annotation = annotation
-        view.configure(with: point.annotation)
-        point.renderedContentKey = point.annotation.contentKey
-        return view
+        view(for: annotation, mapView: mapView)
     }
 
     @MainActor

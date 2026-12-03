@@ -5,7 +5,8 @@ import SwiftUI
 @MainActor
 extension MapViewCoordinator where T == MLNMapViewController {
     static func arrange(
-        cameraCoordinator: any CameraCoordinating,
+        cameraCoordinator: any CameraCoordinating = CameraCoordinator(),
+        annotationCoordinator: any AnnotationCoordinating = AnnotationCoordinator(),
         camera: Binding<MapViewCamera> = .constant(.default())
     ) -> MapViewCoordinator<MLNMapViewController> {
         MapViewCoordinator(
@@ -13,7 +14,8 @@ extension MapViewCoordinator where T == MLNMapViewController {
             onGesture: { _, _ in },
             onViewProxyChanged: { _ in },
             proxyUpdateMode: .onFinish,
-            cameraCoordinator: cameraCoordinator
+            cameraCoordinator: cameraCoordinator,
+            annotationCoordinator: annotationCoordinator
         )
     }
 }

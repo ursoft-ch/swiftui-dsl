@@ -6,11 +6,15 @@ import Testing
 @MainActor
 struct MapViewCoordinatorLifecycleForwardingTests {
     let cameraCoordinator = MockCameraCoordinating(policy: .relaxedVoid)
+    let annotationCoordinator = MockAnnotationCoordinating(policy: .relaxedVoid)
     let map = MockMLNMapViewRepresentable(policy: .relaxedVoid)
     let mapCoordinator: MapViewCoordinator<MLNMapViewController>
 
     init() {
-        mapCoordinator = .arrange(cameraCoordinator: cameraCoordinator)
+        mapCoordinator = .arrange(
+            cameraCoordinator: cameraCoordinator,
+            annotationCoordinator: annotationCoordinator
+        )
     }
 
     @Test("Map idle reaches the camera coordinator before any observer", arguments: [false, true])
@@ -33,7 +37,7 @@ struct MapViewCoordinatorLifecycleForwardingTests {
         }
     }
 
-    @Test("Map removal reaches the camera coordinator without an attached map")
+    @Test("Map removal reaches the coordinators without an attached map")
     func forwardMapRemoval() {
         // Confirm cleanup does not depend on an attached map view.
         #expect(mapCoordinator.mapView == nil)
@@ -41,11 +45,12 @@ struct MapViewCoordinatorLifecycleForwardingTests {
         // Report removal directly to the map coordinator.
         mapCoordinator.mapWasRemoved()
 
-        // Verify the camera coordinator receives the removal event.
+        // Verify the coordinators receive the removal event.
         verify(cameraCoordinator).mapWasRemoved().called(1)
+        verify(annotationCoordinator).mapWasRemoved().called(1)
     }
 
-    @Test("SwiftUI dismantling reports map removal to the camera coordinator")
+    @Test("SwiftUI dismantling reports map removal to the coordinators")
     func forwardRemovalOnDismantle() {
         // Prepare the map controller.
         let controller = MLNMapViewController(initialStyleURL: URL(fileURLWithPath: "/map-style.json"))
@@ -53,7 +58,8 @@ struct MapViewCoordinatorLifecycleForwardingTests {
         // Dismantle the map controller.
         MapView<MLNMapViewController>.dismantleUIViewController(controller, coordinator: mapCoordinator)
 
-        // Verify the camera coordinator receives the removal event.
+        // Verify the coordinators receive the removal event.
         verify(cameraCoordinator).mapWasRemoved().called(1)
+        verify(annotationCoordinator).mapWasRemoved().called(1)
     }
 }
